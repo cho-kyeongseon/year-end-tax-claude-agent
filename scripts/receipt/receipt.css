@@ -1,0 +1,17 @@
+/* 근로소득 원천징수영수증 [별지 제24호서식(1)] 1~3쪽 — A4 세로 */
+@page { size: A4 portrait; margin: 0; }
+html, body { margin: 0; padding: 0; background: #fff; }
+.page { width: 210mm; height: 297mm; page-break-after: always; break-after: page; overflow: hidden; position: relative; }
+.page:last-child { page-break-after: auto; break-after: auto; }
+svg.form { width: 210mm; height: 297mm; display: block; }
+/* 서식 글자 */
+.f1 { font-family: "DotumChe", "돋움체", "Dotum", "돋움", "Malgun Gothic", sans-serif; }
+.f6 { font-family: "Batang", "바탕", "BatangChe", serif; }
+.t2 { font-family: "Dotum", "돋움", "Malgun Gothic", sans-serif; font-weight: bold; }
+.t3 { font-family: "Dotum", "돋움", "Malgun Gothic", sans-serif; font-weight: bold; }
+.b { font-weight: bold; }
+.cn { letter-spacing: -0.2px; }
+/* 값(파란 글씨) */
+.v { font-family: "Malgun Gothic", "맑은 고딕", sans-serif; fill: #0000b4; }
+.vc { fill: none; stroke: #0000b4; stroke-width: 0.7; }
+.vb { font-weight: bold; }

@@ -2,6 +2,7 @@
 data/
 raw/
 원본/
+기초데이터/
 *.xlsx
 *.xls
 *.csv
@@ -30,3 +31,8 @@ desktop.ini
 
 .vercel
 .env*
+
+# 업체별 자료·결과(직원 정보, 강사용 정답 포함) — 공개 저장소라 올리지 않음, USB에만 보관
+업체/
+# 마루리빙 전용 계산서 스크립트(직원 금액·정답 수치 포함)
+scripts/build_calc.py
