@@ -1,0 +1,29 @@
+# 원본 데이터 / 개인정보 자료 (GitHub에 올리지 않음)
+data/
+raw/
+원본/
+*.xlsx
+*.xls
+*.csv
+*.pdf
+*.hwp
+*.hwpx
+*.zip
+
+# 큰 파일·빌드 산출물
+node_modules/
+dist/
+build/
+.next/
+.vercel/
+__pycache__/
+*.log
+
+# 환경 변수
+.env
+.env.*
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
