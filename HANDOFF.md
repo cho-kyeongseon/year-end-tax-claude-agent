@@ -3,7 +3,7 @@
 마지막 정리: 2026-12-23 (Admin PC)
 
 ## 1. 지금까지 한 작업
-- GitHub 저장소(cho-kyeongseon/year-end-tax, 공개)와 Vercel 자동 배포를 연결했다. 웹 프로그램 코드는 아직 없다(index.html은 배포 확인용).
+- GitHub 저장소(cho-kyeongseon/year-end-tax-claude-agent, 공개)와 Vercel 자동 배포를 연결했다. 웹 프로그램 코드는 아직 없다(index.html은 배포 확인용).
 - **2회차 과제(마루리빙 2026년 귀속 연말정산)**
   - 처음에는 직접 계산서와 메시지를 만들었다(지금은 `20261114/제출물/팀이전_수작업/`).
   - 이후 4명 팀(A 자료·B 계산·C 세법검토·D 최종검토)으로 다시 수행했다. 순서는 A → B → C(2회) → D → 사용자 컨펌 → B(영수증) → A(메일)였다.
@@ -61,7 +61,7 @@
   - 계산 규칙은 페이지에 없다. 바꿀 때는 지금처럼 명령·팀 지시파일·기준 파일을 고친다.
   - 이 PC에서만 열린다(127.0.0.1). 대화 기록 `실행기록/`은 직원 정보가 있어 .gitignore에 넣었다.
   - **시험 범위**: 가짜 클로드로 실행·답변·멈추기·탭 연계·배치 파일을 확인했다. 실제 Claude Code로는 아직 돌려 보지 않았다(PC 로그인 필요).
-- **2026-12-23: USB 작업 폴더 이름을 `연말정산`에서 `연말정산 클로드 에이전트`로 바꾼다.** 이 문서의 "연말정산 폴더"는 이 폴더를 말한다. 스크립트와 명령은 상대 경로라 고칠 것이 없다. GitHub 저장소 이름(year-end-tax)은 그대로다.
+- **2026-12-23: USB 작업 폴더 이름을 `연말정산`에서 `연말정산 클로드 에이전트`로 바꾼다.** 이 문서의 "연말정산 폴더"는 이 폴더를 말한다. 스크립트와 명령은 상대 경로라 고칠 것이 없다. GitHub 저장소 이름은 `year-end-tax-claude-agent`로 바꿨다(한글·띄어쓰기는 쓸 수 없음). 다른 PC에서는 `git remote set-url origin https://github.com/cho-kyeongseon/year-end-tax-claude-agent.git`을 한 번 실행한다. Vercel 프로젝트 이름도 `year-end-tax-claude-agent`로 바꿨다. 사이트 주소는 `year-end-tax-mocha.vercel.app` 그대로다.
 
 ## 2. 현재 상태
 - **계산 기준**: `.claude/yeonmal/기준_2026귀속.md`
