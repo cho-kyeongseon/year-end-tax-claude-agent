@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>연말정산</title>
+<style>
+/* 색은 작업현황 페이지(make_dashboard.py)와 같은 토큰 */
+:root {
+  --bg: #f6f7f5; --panel: #ffffff; --fg: #1d2420; --muted: #5d6a63; --line: #d9dfdb;
+  --ok: #2e7d4f; --warn: #b26a00; --bad: #c0392b; --info: #2f5f8f; --soft: #eef1ef;
+  --font: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root {
+  --bg: #141816; --panel: #1c211e; --fg: #e6ebe8; --muted: #9aa7a0; --line: #2f3833;
+  --ok: #5cc68a; --warn: #e3a447; --bad: #ef7a6c; --info: #7fb0e0; --soft: #232a26; color-scheme: dark; } }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 14px/1.6 var(--font); display: flex; flex-direction: column; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; padding: 7px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); }
+button.main { background: var(--fg); color: var(--bg); border-color: var(--fg); font-weight: 600; }
+button:disabled { opacity: .45; cursor: default; }
+:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+.bar { display: flex; align-items: center; gap: 20px; padding: 0 max(16px, 3vw); background: var(--panel); border-bottom: 1px solid var(--line); flex: none; }
+.bar strong { font-size: 16px; }
+.tabs { display: flex; gap: 4px; }
+.tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; padding: 13px 14px 10px; color: var(--muted); }
+.tabs button[aria-selected="true"] { color: var(--fg); border-bottom-color: var(--fg); font-weight: 600; }
+.bar .live { margin-left: auto; color: var(--warn); font-size: 12.5px; }
+#view-dash { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.dashbar { display: flex; gap: 12px; align-items: center; padding: 10px max(16px, 3vw); font-size: 12.5px; color: var(--muted); }
+iframe { flex: 1; width: 100%; border: 0; background: var(--bg); }
+#view-run { flex: 1; min-height: 0; overflow-y: auto; }
+.wrap { max-width: 960px; margin: 0 auto; padding: 24px max(16px, 3vw) 40px; display: flex; flex-direction: column; gap: 18px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; min-width: 0; }
+.alert { border-color: var(--warn); display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.alert p { margin: 0; flex: 1 1 300px; }
+.form { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+input, select, textarea { font-size: 14px; color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+#company { width: 220px; } #year { width: 100px; }
+.hint { margin: 10px 0 0; font-size: 12.5px; color: var(--muted); } .hint.bad { color: var(--bad); }
+.steps { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; }
+.steps li { font-size: 12px; padding: 3px 10px; border-radius: 999px; border: 1px solid currentColor; color: var(--muted); }
+.steps .done { color: var(--ok); } .steps .wait { color: var(--warn); }
+.head { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+.head h2 { font-size: 16px; margin: 0; } .head select { margin-left: auto; max-width: 100%; font-size: 12.5px; }
+.chip { font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; color: var(--muted); }
+.chip.running, .chip.waiting { color: var(--warn); } .chip.error { color: var(--bad); }
+#log { display: flex; flex-direction: column; gap: 10px; }
+.msg { padding: 10px 14px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; min-width: 0; }
+.msg.me { align-self: flex-end; background: var(--fg); color: var(--bg); white-space: pre-wrap; max-width: 80%; }
+.msg.error { background: none; border: 1px solid var(--bad); color: var(--bad); white-space: pre-wrap; }
+.msg.note { background: none; border: 1px dashed var(--line); color: var(--muted); font-size: 12.5px; }
+.msg.team { background: none; padding: 0; color: var(--info); font-weight: 600; font-size: 13px; }
+.msg > :first-child { margin-top: 0; } .msg > :last-child { margin-bottom: 0; }
+.msg h3, .msg h4 { font-size: 15px; margin: 14px 0 6px; } .msg p, .msg ul { margin: 6px 0; } .msg ul { padding-left: 20px; }
+.msg pre { overflow-x: auto; background: var(--bg); padding: 10px; border-radius: 6px; } .msg code { font-family: Consolas, monospace; font-size: 12.5px; }
+.tw { overflow-x: auto; margin: 8px 0; } table { border-collapse: collapse; font-size: 12.5px; background: var(--panel); }
+th, td { border: 1px solid var(--line); padding: 5px 9px; text-align: left; } td { font-variant-numeric: tabular-nums; }
+details.work { font-size: 12.5px; color: var(--muted); } details.work summary { cursor: pointer; }
+details.work div { padding-left: 16px; overflow-wrap: anywhere; }
+.reply { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.reply textarea { width: 100%; min-height: 70px; resize: vertical; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+#toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--bad); color: #fff; padding: 10px 16px; border-radius: 8px; max-width: 90vw; }
+</style>
+</head>
+<body>
+<header class="bar">
+  <strong>연말정산</strong>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tab-run" aria-controls="view-run" aria-selected="true">실행</button>
+    <button role="tab" id="tab-dash" aria-controls="view-dash" aria-selected="false">작업현황</button>
+  </div>
+  <span class="live" id="live" role="status"></span>
+</header>
+
+<main id="view-run" role="tabpanel" aria-labelledby="tab-run"><div class="wrap">
+  <div class="card alert" id="alert" hidden><p id="alert-text"></p><button id="login" hidden>로그인 창 열기</button></div>
+  <section class="card">
+    <form class="form" id="form">
+      <label>업체<input id="company" list="companies" autocomplete="off" required placeholder="업체명"></label>
+      <datalist id="companies"></datalist>
+      <label>귀속연도<input id="year" inputmode="numeric" maxlength="4" required></label>
+      <button class="main" id="start">연말정산 실행</button>
+      <button type="button" id="open">자료 폴더 열기</button>
+    </form>
+    <p class="hint" id="hint"></p>
+  </section>
+  <section class="card" id="stepcard" hidden>
+    <div class="head"><h2>진행 단계</h2><button type="button" id="godash">작업현황에서 보기</button></div>
+    <ol class="steps" id="steps"></ol>
+  </section>
+  <section class="card" id="runcard" hidden>
+    <div class="head"><h2 id="runtitle"></h2><span class="chip" id="runstatus"></span><button id="stop" hidden>멈추기</button>
+      <select id="history" aria-label="이전 실행 보기"></select></div>
+    <div id="log"></div>
+    <form class="reply" id="reply" hidden>
+      <textarea id="text" aria-label="답변" placeholder="질문에 대한 답이나 추가 요청을 적어 주세요 (Ctrl+Enter로 보내기)"></textarea>
+      <div class="row"><button class="main">보내기</button><button type="button" id="confirm" hidden>보고서 컨펌하고 메일 초안 만들기</button></div>
+    </form>
+  </section>
+</div></main>
+
+<section id="view-dash" role="tabpanel" aria-labelledby="tab-dash" hidden>
+  <div class="dashbar"><button id="refresh">지금 갱신</button><span>엑셀에 답을 적고 저장한 뒤 누르면 바로 반영돼요. Claude 사용량은 들지 않아요.</span></div>
+  <iframe id="frame" title="연말정산 작업현황"></iframe>
+</section>
+<div id="toast" role="alert" hidden></div>
+
+<script>
+(function () {
+  var TOKEN = '__TOKEN__';
+  var $ = function (id) { return document.getElementById(id); };
+  var el = function (tag, c, t) { var e = document.createElement(tag); if (c) e.className = c; if (t != null) e.textContent = t; return e; };
+  var LABEL = { running: '실행 중', stopping: '멈추는 중', waiting: '답변 차례', stopped: '멈춤', error: '오류' };
+  var S = null, cur = null, count = 0, status = '', hasSession = false, dashVer = null, dashKey = '', group = null, polling = false;
+
+  if (TOKEN.indexOf('__') === 0 || location.protocol === 'file:') {
+    $('alert').hidden = false;
+    $('alert-text').textContent = '이 파일은 직접 열면 실행되지 않아요. 연말정산 폴더의 "연말정산_실행.bat"을 더블클릭해 주세요.';
+    $('start').disabled = $('open').disabled = $('tab-dash').disabled = true;
+    return;
+  }
+
+  function toast(t) { $('toast').textContent = t; $('toast').hidden = false; clearTimeout(toast.t); toast.t = setTimeout(function () { $('toast').hidden = true; }, 6000); }
+  async function get(url) { var r = await fetch(url); var j = await r.json(); if (!r.ok) throw new Error(j.error); return j; }
+  async function post(name, body) {
+    var r = await fetch('/api/' + name, { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Token': TOKEN }, body: JSON.stringify(body || {}) });
+    var j = await r.json(); if (!r.ok) throw new Error(j.error); return j;
+  }
+  function act(btn, fn) { return async function (e) { if (e) e.preventDefault(); btn.disabled = true; try { await fn(); } catch (x) { toast(x.message); } btn.disabled = false; draw(); }; }
+
+  // ----- 답변 본문(마크다운) 그리기: 글자는 모두 textContent 로만 넣는다 -----
+  function inline(p, s) {
+    s.split(/(\*\*[^*]+\*\*|`[^`]+`)/).forEach(function (x) {
+      if (/^\*\*.+\*\*$/.test(x)) p.append(el('strong', '', x.slice(2, -2)));
+      else if (/^`.+`$/.test(x)) p.append(el('code', '', x.slice(1, -1)));
+      else if (x) p.append(x);
+    });
+    return p;
+  }
+  function markdown(box, src) {
+    var L = src.replace(/\r/g, '').split('\n'), i = 0, m;
+    var cells = function (l) { return l.trim().replace(/^\||\|$/g, '').split('|').map(function (c) { return c.trim(); }); };
+    while (i < L.length) {
+      var l = L[i];
+      if (/^\s*```/.test(l)) { var code = []; i++; while (i < L.length && !/^\s*```/.test(L[i])) code.push(L[i++]); i++; var pre = el('pre'); pre.append(el('code', '', code.join('\n'))); box.append(pre); continue; }
+      if (/^\s*\|/.test(l) && /^\s*\|?[\s:|-]+$/.test(L[i + 1] || '')) {
+        var tb = el('table'), hr = el('tr'); cells(l).forEach(function (c) { hr.append(inline(el('th'), c)); }); tb.append(hr); i += 2;
+        while (i < L.length && /^\s*\|/.test(L[i])) { var tr = el('tr'); cells(L[i++]).forEach(function (c) { tr.append(inline(el('td'), c)); }); tb.append(tr); }
+        var tw = el('div', 'tw'); tw.append(tb); box.append(tw); continue;
+      }
+      if ((m = l.match(/^#{1,6}\s+(.*)/))) { box.append(inline(el('h3'), m[1])); i++; continue; }
+      if (/^\s*[-*]\s+/.test(l)) { var ul = el('ul'); while (i < L.length && (m = L[i].match(/^(\s*)[-*]\s+(.*)/))) { var li = inline(el('li'), m[2]); li.style.marginLeft = Math.min(m[1].length, 6) * 6 + 'px'; ul.append(li); i++; } box.append(ul); continue; }
+      if (/^\s*(---+|\*\*\*+)\s*$/.test(l) || !l.trim()) { i++; continue; }
+      box.append(inline(el('p'), l)); i++;
+    }
+    return box;
+  }
+  function show(e) {
+    if (e.kind === 'tool') {
+      if (!group) { group = el('details', 'work'); group.append(el('summary')); $('log').append(group); group.n = 0; }
+      group.n++;
+      group.firstChild.textContent = '작업 ' + group.n + '건 · ' + e.who + ' · ' + e.text;
+      group.append(el('div', '', e.at.slice(11, 16) + ' ' + e.who + ' · ' + e.text));
+      return;
+    }
+    group = null;
+    var d = el('div', 'msg ' + e.kind);
+    if (e.kind === 'claude') markdown(d, e.text); else d.textContent = e.kind === 'team' ? e.at.slice(11, 16) + ' ' + e.text : e.text;
+    $('log').append(d);
+  }
+
+  // ----- 화면 -----
+  var busy = function () { return status === 'running' || status === 'stopping'; };
+  var picked = function () { return { company: $('company').value.trim(), year: $('year').value.trim() }; };
+  var setOf = function (p) { return S && S.dash.sets.find(function (s) { return s['업체'] === p.company && s['연도'] === p.year; }); };
+  function draw() {
+    if (!S) return;
+    var c = S.claude, p = picked(), active = S.active;
+    var ready = c.found && c.loggedIn !== false;
+    $('alert').hidden = ready;
+    $('login').hidden = !c.found;
+    $('alert-text').textContent = !c.found ? '이 PC에서 Claude Code를 찾지 못했어요. 클로드 데스크톱 앱을 설치하고 Code 탭을 한 번 연 뒤 이 페이지를 새로고침해 주세요.'
+      : '실행 페이지용 로그인이 필요해요(PC마다 처음 한 번). 버튼을 누르면 로그인 창이 열려요. 끝나면 이 안내가 저절로 사라져요.';
+    $('start').disabled = !ready || !!active;
+    var noStd = /^20\d\d$/.test(p.year) && S.standards.indexOf(p.year) < 0;
+    $('hint').className = 'hint' + (noStd ? ' bad' : '');
+    $('hint').textContent = noStd ? p.year + '년 귀속 계산 기준 파일이 없어요. 실행해도 계산 전에 멈춰요.'
+      : S.companies[p.company] ? '새 자료는 [자료 폴더 열기]로 연 폴더에 넣고 실행하세요. 날짜 폴더로 묶을지 먼저 물어봐요.'
+      : p.company ? '처음 하는 업체예요. [자료 폴더 열기]를 누르면 폴더가 만들어져요. 자료를 넣고 실행하세요.' : '업체와 귀속연도를 적고 실행하세요. /연말정산 명령과 똑같이 진행돼요.';
+    var ds = setOf(p);
+    $('stepcard').hidden = !ds;
+    $('steps').replaceChildren();
+    if (ds) ds.steps.forEach(function (s) {
+      var st = s['상태'], li = el('li', st === '완료' ? 'done' : (st === '대기' || st === '진행 중') ? 'wait' : '', s['단계'] + ' · ' + st);
+      li.title = s['메모'] || ''; $('steps').append(li);
+    });
+    $('live').textContent = active ? '● 실행 중' : '';
+    var run = S.runs.find(function (r) { return r.id === cur; });
+    $('runcard').hidden = !run;
+    if (run) {
+      $('runtitle').textContent = run.company + ' ' + run.year;
+      $('runstatus').textContent = LABEL[status] || ''; $('runstatus').className = 'chip ' + status;
+      $('stop').hidden = status !== 'running';
+      $('reply').hidden = busy() || !hasSession || !!active;
+      var rs = setOf(run), cf = rs && rs.steps.find(function (s) { return s['단계'] === '컨펌'; }), dd = rs && rs.steps.find(function (s) { return s['단계'] === '4. 최종 보고'; });
+      $('confirm').hidden = !(cf && cf['상태'] === '대기' && dd && dd['상태'] === '완료' && status === 'waiting');
+    }
+  }
+  function fillLists() {
+    var names = Object.keys(S.companies);
+    if ($('companies').childElementCount !== names.length) $('companies').replaceChildren.apply($('companies'), names.map(function (n) { var o = el('option'); o.value = n; return o; }));
+    var key = S.runs.map(function (r) { return r.id; }).join();
+    if ($('history').dataset.k !== key) {
+      $('history').dataset.k = key;
+      $('history').replaceChildren.apply($('history'), S.runs.map(function (r) { var o = el('option', '', r.started.slice(5, 16) + ' · ' + r.company + ' ' + r.year); o.value = r.id; return o; }));
+    }
+    $('history').value = cur || '';
+  }
+  function openRun(id) { cur = id; count = 0; status = ''; hasSession = false; group = null; $('log').replaceChildren(); }
+  async function pullRun() {
+    if (!cur) return;
+    var id = cur, r = await get('/api/run?id=' + encodeURIComponent(id) + '&since=' + count);
+    if (id !== cur) return;
+    var v = $('view-run'), bottom = v.scrollHeight - v.scrollTop - v.clientHeight < 120;
+    r.events.forEach(show); count = r.total; status = r.status; hasSession = r.session;
+    if (r.events.length) { draw(); if (bottom) v.scrollTop = v.scrollHeight; }
+  }
+  async function tick() {
+    if (polling) return; polling = true;
+    try {
+      var first = !S; S = await get('/api/state');
+      if (first) {
+        var last = S.runs[0], names = Object.keys(S.companies);
+        if (S.active || last) openRun(S.active || last.id);
+        var c = last ? last.company : names[0] || '';
+        $('company').value = c; $('year').value = last ? last.year : (S.companies[c] || [])[0] || S.standards[S.standards.length - 1] || '';
+      }
+      await pullRun();
+      if (dashVer !== S.dash.version) { var had = dashVer !== null; dashVer = S.dash.version; if (had && dashKey) $('frame').contentWindow.location.reload(); }
+      fillLists(); draw();
+    } catch (e) { $('live').textContent = '서버와 연결이 끊겼어요. 연말정산_실행.bat을 다시 켜 주세요.'; }
+    polling = false;
+  }
+
+  function tab(name) {
+    var dash = name === 'dash';
+    $('view-run').hidden = dash; $('view-dash').hidden = !dash;
+    $('tab-run').setAttribute('aria-selected', String(!dash)); $('tab-dash').setAttribute('aria-selected', String(dash));
+    if (!dash) return;
+    // 실행 탭에서 고른 업체·연도를 작업현황에도 맞춘다. 고른 것이 그대로면 작업현황에서 보던 화면을 유지한다.
+    var p = picked(), key = setOf(p) ? encodeURIComponent(p.company + '|' + p.year) : 'none';
+    if (key === dashKey) return;
+    if (!dashKey) $('frame').src = '/dashboard' + (key === 'none' ? '' : '#' + key);
+    else if (key !== 'none') $('frame').contentWindow.location.hash = key;
+    dashKey = key;
+  }
+  $('tab-run').onclick = function () { tab('run'); };
+  $('tab-dash').onclick = $('godash').onclick = function () { tab('dash'); };
+  document.querySelector('.tabs').onkeydown = function (e) {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+    var next = $('view-dash').hidden ? 'dash' : 'run'; tab(next); $('tab-' + next).focus();
+  };
+  $('company').oninput = function () { var y = S && S.companies[$('company').value.trim()]; if (y && y[0]) $('year').value = y[0]; draw(); };
+  $('year').oninput = draw;
+  $('history').onchange = function () { openRun($('history').value); tick(); };
+  $('form').onsubmit = act($('start'), async function () { var r = await post('start', picked()); openRun(r.id); await tick(); });
+  $('open').onclick = act($('open'), async function () { await post('open', picked()); await tick(); });
+  $('login').onclick = act($('login'), function () { return post('login'); });
+  $('stop').onclick = act($('stop'), async function () { await post('stop', { id: cur }); await tick(); });
+  $('refresh').onclick = act($('refresh'), async function () { await post('refresh'); await tick(); });
+  var send = async function (t) { await post('reply', { id: cur, text: t }); $('text').value = ''; await tick(); };
+  $('reply').onsubmit = act($('reply').querySelector('.main'), function () { return send($('text').value); });
+  $('text').onkeydown = function (e) { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) $('reply').requestSubmit(); };
+  $('confirm').onclick = act($('confirm'), function () { return send('보고서를 확인했고 컨펌합니다. 다음 단계(메일 초안, 제출물 정리)를 진행해 주세요. 메일은 보내지 마세요.'); });
+
+  tick(); setInterval(tick, 2000);
+})();
+</script>
+</body>
+</html>
