@@ -1,5 +1,120 @@
-<!doctype html>
-<html lang="ko">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>연말정산</title></head>
-<body style="font-family:sans-serif;padding:16px"><h1>연말정산</h1><p>준비 중입니다.</p></body>
-</html>
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>연말정산</title>
+<meta name="description" content="연말정산 자료를 모아 정산하는 도구입니다. 지금은 PC에서 실행 파일로 씁니다.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<!-- 디자인과 틀은 중소기업·세액공제 판단기와 같음. 원본은 홈페이지/판단기틀, 고친 뒤 적용.py 실행 -->
+<style id="sh-css">
+/* 판단기 틀 — 중소기업·세액공제 판단기의 디자인. 원본: 홈페이지/판단기틀/판단기틀.css (고치면 적용.py로 각 도구에 다시 넣는다) */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1626);--ink:light-dark(#252b38,#dde2ec);--sub:light-dark(#4a5268,#a9b2cc);--zone:light-dark(#eff5ff,#182338);--line:light-dark(#c6d7f3,#334666);--co:#3a73d9;--lk:light-dark(#2a60c4,#9dc0ff);--ok:light-dark(#0b6b3a,#6fdca0);--no:light-dark(#b8150f,#ff9a92);--wait:light-dark(#8a5200,#ffc56b);--field:light-dark(#fff,#0f1626);--trk:light-dark(#d3e3fd,#294063);--thead:light-dark(#1d3b78,#22447f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h2{font-size:22px;line-height:1.3}h3{font-size:17px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a.btn{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--field);border-radius:4px;cursor:pointer}
+a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
+button.p,a.btn.p{background:var(--co);border-color:var(--co);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid light-dark(#0b0f1c,#fff);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--field)}
+select option{background:light-dark(#fff,#0f1626);color:light-dark(#252b38,#dde2ec)}
+input:disabled,select:disabled{color:var(--sub);background:var(--zone)}
+input[type=checkbox],input[type=radio]{width:22px;min-height:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--co)}
+a{color:var(--lk)}small,.s{font-size:14px;color:var(--sub)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-weight:500;color:var(--sub);font-size:14px}
+td.num,th.num{text-align:right}
+.Y{color:var(--ok)}.N{color:var(--no)}.W{color:var(--wait)}
+
+/* 상단 파란 띠: 제목, 예시·저장·새로 작성·파일 열기, 큰 결과, 설명 */
+#sh-head{background:var(--co);color:#fff}
+#sh-head .w{padding-block:22px 26px}
+.sh-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.sh-top h1{font-size:19px;font-weight:700;line-height:1.6;letter-spacing:0}.sh-top div{display:flex;flex-wrap:wrap;gap:8px}
+#sh-head button,#sh-head select{background:transparent;border-color:#ffffff80;color:#fff;font-size:15px;width:auto}#sh-head option{color:#000;background:#fff}
+#sh-head :focus-visible{outline-color:#fff}
+#sh-vd{font-size:clamp(32px,6vw,52px);line-height:1.1;font-weight:700;margin-top:22px}
+#sh-hm{margin-top:10px}#sh-hm:empty{display:none}#sh-hm button{margin-left:8px}
+#sh-head #sh-keep{background:#fff;color:#2557b3;border-color:#fff;font-weight:700}
+#sh-vs{max-width:68ch;margin-top:10px;min-height:3.2em}
+/* 요건별 판정 띠 */
+#sh-gates{position:sticky;top:0;z-index:5;background:var(--co);color:#fff;border-top:1px solid #ffffff40}
+#sh-gates ol{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0;padding:0;list-style:none}
+#sh-gates .w{padding-inline:0}
+#sh-gates li{padding:10px max(8px,1.4vw);border-right:1px solid #ffffff40;font-size:14px}#sh-gates li:last-child{border:0}
+#sh-gates li.good,#sh-gates li.bad{border-right-color:#c3cce6;border-bottom:2px solid #3a73d9}
+#sh-gates b{display:block;font-size:17px;line-height:1.3}
+#sh-gates li.bad{background:#fff;color:#a8322c}#sh-gates li.good{background:#fff;color:#0b6b3a}#sh-gates li.warn{background:#fff;color:#8a5200;border-right-color:#c3cce6;border-bottom:2px solid #3a73d9}
+
+/* 왼쪽 메뉴 */
+.shell{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:calc(100vh - 232px)}
+.side{background:var(--zone);border-right:1px solid var(--line)}
+.side table{font-size:15px}.side td,.side th{padding:0;border-bottom:1px solid var(--line)}.side th{padding:12px 16px}
+.side a{display:block;padding:12px 16px;color:var(--ink);text-decoration:none;font-weight:700;line-height:1.4}
+.side a span{display:block;margin-top:2px;font-size:14px;font-weight:400;color:var(--sub)}.side a span:empty{display:none}
+.side a[aria-current]{background:var(--co);color:#fff}.side a[aria-current] span{color:#fff}
+.side .grp th{padding:16px 16px 6px;font-weight:700}
+.lawd{padding:16px;font-size:14px;line-height:1.5;color:var(--sub)}.lawd>*{display:block}.lawd b{color:var(--ink)}
+
+/* 본문: 왼쪽 입력, 오른쪽 근거 */
+.vw{padding-block:26px 40px}.vw>h2,.vw section>h2{margin-bottom:6px}.vw>section+section,.vw>.two+section{margin-top:34px}
+.io{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);padding-block:28px}
+section.f{padding-block:0 28px}section.f>h2{margin-bottom:4px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px}
+label.t{display:grid;gap:4px;font-size:15px;font-weight:500;align-content:start}label.t small{font-weight:400}
+label.c{display:flex;gap:10px;margin-top:12px;font-size:15px;line-height:1.5}
+.row{background:var(--zone);padding:14px;margin-top:12px;border-radius:4px}.row .g{margin-top:0}
+.row .h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.row .h button{font-size:14px}
+.add{margin-top:12px}
+.asd{align-self:start}
+.asd>div{background:var(--zone);padding:18px;margin-bottom:14px;border-radius:4px}
+.why{margin:10px 0 0;padding:0;list-style:none}.why li{padding:9px 0;border-top:1px solid var(--line);font-size:15px}.why b{margin-right:6px}
+.bar{margin-top:14px;font-size:14px}.bar p{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.trk{height:26px;background:var(--trk);position:relative;margin-top:4px}.trk i{display:block;height:100%;background:var(--co)}.trk i.o{background:light-dark(#e0645c,#e57a72)}.trk u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.sh-msg{min-height:1.6em;margin-top:8px}
+.kv{margin-top:14px}.kv th{width:11em;font-size:15px}.kv td{font-weight:500}.kv .big{font-size:22px;font-weight:700;line-height:1.3}
+.ul{margin:8px 0 0;padding-left:20px;font-size:15px}.ul li{margin-bottom:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:34px}
+.det{border-top:1px solid var(--line);padding:12px 0}.det summary{cursor:pointer;font-weight:700;min-height:32px}
+/* 강조: 결과 줄은 연한 파랑 + 굵게, 해당 줄은 파랑 반전, 넓은 표 머리는 남색 */
+tr.on td,tr.on th,tr.total td,tr.total th{background:var(--zone);font-weight:700;color:var(--ink)}tr.sub td,tr.sub th{font-size:14px;color:var(--sub)}tr.me td{background:var(--co);color:#fff}tr.off td{color:var(--sub)}
+.asd tr.on td,.asd tr.on th,.asd tr.total td,.asd tr.total th{background:var(--trk)}
+.dark thead th{background:var(--thead);color:#fff;font-size:15px}
+.band{background:var(--zone);padding-block:32px}.band.b{background:var(--bg)}.band h2{margin-bottom:6px}
+.law{columns:2 340px;gap:40px;padding-left:20px;font-size:15px;margin:14px 0 0}.law li{break-inside:avoid;margin-bottom:10px}
+/* 예전 도구에서 쓰던 이름 */
+:root{--mute:var(--sub);--soft:var(--zone);--acc:var(--no);--sky:var(--co)}
+.hint{font-size:14px;color:var(--sub);margin-top:6px}.warn:empty{display:none}
+
+/* 저장 목록 */
+.lf{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:16px 0}
+#sh-lt .btns button{padding:0 12px;font-size:14px}#sh-lt .num{white-space:nowrap}
+
+@media(min-width:1131px){.asd{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto}}
+@media(max-width:1130px){.io,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.shell{grid-template-columns:150px minmax(0,1fr)}.side a,.side th,.side .grp th{padding-inline:10px}}
+@media(max-width:600px){.shell{display:block}.side{border:0}.side thead{display:none}.side tbody{display:grid;grid-template-columns:1fr 1fr}.side tr{display:block}.side .grp{grid-column:1/-1}.side .grp th{display:block}.side td{display:block;height:100%}.side a{height:100%}
+.kv th{width:7.5em}.lf{grid-template-columns:1fr}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:left!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--sub);font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{:root{color-scheme:light}.side,.sh-top div,#sh-hm,#sh-gates,[data-keep],.noprint{display:none!important}.shell{display:block}#sh-head{background:#fff;color:#000}#sh-vs{min-height:0}.io{display:block}.asd{max-height:none;position:static}tr{break-inside:avoid}}
+</style>
+<style>
+.shell{display:block}
+</style></head><body>
+<header id="sh-head"><div class="w">
+<div class="sh-top"><h1>연말정산</h1><div>
+</div></div>
+<p id="sh-hm" role="status"></p><p id="sh-vd" aria-live="polite">준비 중입니다</p><p id="sh-vs">완성되면 이 주소에서 바로 쓸 수 있습니다.</p>
+</div></header>
+<div class="shell">
+<div id="app">
+
+<div class="w vw"><h2>준비 중인 도구</h2><p class="s">연말정산 자료를 모아 정산하는 도구입니다. 지금은 PC에서 실행 파일로 씁니다.</p><p style="margin-top:16px"><a class="btn p" href="https://sunny-tax.vercel.app">SUNNY 홈으로</a></p></div>
+</div></div>
+
+</body></html>

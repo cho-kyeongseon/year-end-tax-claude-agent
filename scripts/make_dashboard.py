@@ -238,108 +238,152 @@ PAGE = r"""<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>__TITLE__</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Space+Grotesk:wght@500;700&display=swap">
+<!-- 디자인과 틀은 중소기업·세액공제 판단기와 같음. 원본은 홈페이지/판단기틀, 고친 뒤 적용.py 실행 -->
+<style id="sh-css">
+/* 판단기 틀 — 중소기업·세액공제 판단기의 디자인. 원본: 홈페이지/판단기틀/판단기틀.css (고치면 적용.py로 각 도구에 다시 넣는다) */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0f1626);--ink:light-dark(#252b38,#dde2ec);--sub:light-dark(#4a5268,#a9b2cc);--zone:light-dark(#eff5ff,#182338);--line:light-dark(#c6d7f3,#334666);--co:#3a73d9;--lk:light-dark(#2a60c4,#9dc0ff);--ok:light-dark(#0b6b3a,#6fdca0);--no:light-dark(#b8150f,#ff9a92);--wait:light-dark(#8a5200,#ffc56b);--field:light-dark(#fff,#0f1626);--trk:light-dark(#d3e3fd,#294063);--thead:light-dark(#1d3b78,#22447f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+h1,h2,h3,p{margin:0}h2{font-size:22px;line-height:1.3}h3{font-size:17px}
+.w{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+.num{font-family:"Space Grotesk","Noto Sans KR",sans-serif;font-variant-numeric:tabular-nums}
+button,input,select,textarea{font:inherit;color:inherit}
+button,a.btn{min-height:44px;padding:0 16px;border:1px solid var(--line);background:var(--field);border-radius:4px;cursor:pointer}
+a.btn{display:inline-flex;align-items:center;color:inherit;text-decoration:none}
+button.p,a.btn.p{background:var(--co);border-color:var(--co);color:#fff}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:3px solid light-dark(#0b0f1c,#fff);outline-offset:2px}
+input,select,textarea{width:100%;min-height:44px;padding:6px 10px;border:1px solid var(--line);border-radius:4px;background:var(--field)}
+select option{background:light-dark(#fff,#0f1626);color:light-dark(#252b38,#dde2ec)}
+input:disabled,select:disabled{color:var(--sub);background:var(--zone)}
+input[type=checkbox],input[type=radio]{width:22px;min-height:22px;height:22px;flex:none;margin:2px 0 0;accent-color:var(--co)}
+a{color:var(--lk)}small,.s{font-size:14px;color:var(--sub)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:15px}td,th{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-weight:500;color:var(--sub);font-size:14px}
+td.num,th.num{text-align:right}
+.Y{color:var(--ok)}.N{color:var(--no)}.W{color:var(--wait)}
+
+/* 상단 파란 띠: 제목, 예시·저장·새로 작성·파일 열기, 큰 결과, 설명 */
+#sh-head{background:var(--co);color:#fff}
+#sh-head .w{padding-block:22px 26px}
+.sh-top{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;justify-content:space-between}
+.sh-top h1{font-size:19px;font-weight:700;line-height:1.6;letter-spacing:0}.sh-top div{display:flex;flex-wrap:wrap;gap:8px}
+#sh-head button,#sh-head select{background:transparent;border-color:#ffffff80;color:#fff;font-size:15px;width:auto}#sh-head option{color:#000;background:#fff}
+#sh-head :focus-visible{outline-color:#fff}
+#sh-vd{font-size:clamp(32px,6vw,52px);line-height:1.1;font-weight:700;margin-top:22px}
+#sh-hm{margin-top:10px}#sh-hm:empty{display:none}#sh-hm button{margin-left:8px}
+#sh-head #sh-keep{background:#fff;color:#2557b3;border-color:#fff;font-weight:700}
+#sh-vs{max-width:68ch;margin-top:10px;min-height:3.2em}
+/* 요건별 판정 띠 */
+#sh-gates{position:sticky;top:0;z-index:5;background:var(--co);color:#fff;border-top:1px solid #ffffff40}
+#sh-gates ol{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;margin:0;padding:0;list-style:none}
+#sh-gates .w{padding-inline:0}
+#sh-gates li{padding:10px max(8px,1.4vw);border-right:1px solid #ffffff40;font-size:14px}#sh-gates li:last-child{border:0}
+#sh-gates li.good,#sh-gates li.bad{border-right-color:#c3cce6;border-bottom:2px solid #3a73d9}
+#sh-gates b{display:block;font-size:17px;line-height:1.3}
+#sh-gates li.bad{background:#fff;color:#a8322c}#sh-gates li.good{background:#fff;color:#0b6b3a}#sh-gates li.warn{background:#fff;color:#8a5200;border-right-color:#c3cce6;border-bottom:2px solid #3a73d9}
+
+/* 왼쪽 메뉴 */
+.shell{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:calc(100vh - 232px)}
+.side{background:var(--zone);border-right:1px solid var(--line)}
+.side table{font-size:15px}.side td,.side th{padding:0;border-bottom:1px solid var(--line)}.side th{padding:12px 16px}
+.side a{display:block;padding:12px 16px;color:var(--ink);text-decoration:none;font-weight:700;line-height:1.4}
+.side a span{display:block;margin-top:2px;font-size:14px;font-weight:400;color:var(--sub)}.side a span:empty{display:none}
+.side a[aria-current]{background:var(--co);color:#fff}.side a[aria-current] span{color:#fff}
+.side .grp th{padding:16px 16px 6px;font-weight:700}
+.lawd{padding:16px;font-size:14px;line-height:1.5;color:var(--sub)}.lawd>*{display:block}.lawd b{color:var(--ink)}
+
+/* 본문: 왼쪽 입력, 오른쪽 근거 */
+.vw{padding-block:26px 40px}.vw>h2,.vw section>h2{margin-bottom:6px}.vw>section+section,.vw>.two+section{margin-top:34px}
+.io{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:clamp(20px,3vw,44px);padding-block:28px}
+section.f{padding-block:0 28px}section.f>h2{margin-bottom:4px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-top:14px}
+label.t{display:grid;gap:4px;font-size:15px;font-weight:500;align-content:start}label.t small{font-weight:400}
+label.c{display:flex;gap:10px;margin-top:12px;font-size:15px;line-height:1.5}
+.row{background:var(--zone);padding:14px;margin-top:12px;border-radius:4px}.row .g{margin-top:0}
+.row .h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.row .h button{font-size:14px}
+.add{margin-top:12px}
+.asd{align-self:start}
+.asd>div{background:var(--zone);padding:18px;margin-bottom:14px;border-radius:4px}
+.why{margin:10px 0 0;padding:0;list-style:none}.why li{padding:9px 0;border-top:1px solid var(--line);font-size:15px}.why b{margin-right:6px}
+.bar{margin-top:14px;font-size:14px}.bar p{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.trk{height:26px;background:var(--trk);position:relative;margin-top:4px}.trk i{display:block;height:100%;background:var(--co)}.trk i.o{background:light-dark(#e0645c,#e57a72)}.trk u{position:absolute;top:-4px;bottom:-4px;width:3px;background:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}.sh-msg{min-height:1.6em;margin-top:8px}
+.kv{margin-top:14px}.kv th{width:11em;font-size:15px}.kv td{font-weight:500}.kv .big{font-size:22px;font-weight:700;line-height:1.3}
+.ul{margin:8px 0 0;padding-left:20px;font-size:15px}.ul li{margin-bottom:8px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:34px}
+.det{border-top:1px solid var(--line);padding:12px 0}.det summary{cursor:pointer;font-weight:700;min-height:32px}
+/* 강조: 결과 줄은 연한 파랑 + 굵게, 해당 줄은 파랑 반전, 넓은 표 머리는 남색 */
+tr.on td,tr.on th,tr.total td,tr.total th{background:var(--zone);font-weight:700;color:var(--ink)}tr.sub td,tr.sub th{font-size:14px;color:var(--sub)}tr.me td{background:var(--co);color:#fff}tr.off td{color:var(--sub)}
+.asd tr.on td,.asd tr.on th,.asd tr.total td,.asd tr.total th{background:var(--trk)}
+.dark thead th{background:var(--thead);color:#fff;font-size:15px}
+.band{background:var(--zone);padding-block:32px}.band.b{background:var(--bg)}.band h2{margin-bottom:6px}
+.law{columns:2 340px;gap:40px;padding-left:20px;font-size:15px;margin:14px 0 0}.law li{break-inside:avoid;margin-bottom:10px}
+/* 예전 도구에서 쓰던 이름 */
+:root{--mute:var(--sub);--soft:var(--zone);--acc:var(--no);--sky:var(--co)}
+.hint{font-size:14px;color:var(--sub);margin-top:6px}.warn:empty{display:none}
+
+/* 저장 목록 */
+.lf{display:grid;grid-template-columns:2fr 1fr;gap:10px;margin:16px 0}
+#sh-lt .btns button{padding:0 12px;font-size:14px}#sh-lt .num{white-space:nowrap}
+
+@media(min-width:1131px){.asd{position:sticky;top:76px;max-height:calc(100vh - 92px);overflow-y:auto}}
+@media(max-width:1130px){.io,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.shell{grid-template-columns:150px minmax(0,1fr)}.side a,.side th,.side .grp th{padding-inline:10px}}
+@media(max-width:600px){.shell{display:block}.side{border:0}.side thead{display:none}.side tbody{display:grid;grid-template-columns:1fr 1fr}.side tr{display:block}.side .grp{grid-column:1/-1}.side .grp th{display:block}.side td{display:block;height:100%}.side a{height:100%}
+.kv th{width:7.5em}.lf{grid-template-columns:1fr}
+.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:left!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--sub);font-size:14px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{:root{color-scheme:light}.side,.sh-top div,#sh-hm,#sh-gates,[data-keep],.noprint{display:none!important}.shell{display:block}#sh-head{background:#fff;color:#000}#sh-vs{min-height:0}.io{display:block}.asd{max-height:none;position:static}tr{break-inside:avoid}}
+</style>
 <style>
-/* 단계 카드 + 요약 카드 + 표. 색은 토큰으로만 */
-:root {
-  --bg: #f6f7f5; --panel: #ffffff; --fg: #1d2420; --muted: #5d6a63; --line: #d9dfdb;
-  --ok: #2e7d4f; --warn: #b26a00; --bad: #c0392b; --info: #2f5f8f; --soft: #eef1ef;
-  --font: "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", "Noto Sans KR", system-ui, sans-serif;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) { :root {
-  --bg: #141816; --panel: #1c211e; --fg: #e6ebe8; --muted: #9aa7a0; --line: #2f3833;
-  --ok: #5cc68a; --warn: #e3a447; --bad: #ef7a6c; --info: #7fb0e0; --soft: #232a26; color-scheme: dark; } }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 14px; line-height: 1.5; }
-.wrap { max-width: 1180px; margin: 0 auto; padding: 28px max(16px, 3vw) 48px; display: flex; flex-direction: column; gap: 28px; }
-h1 { font-size: 26px; font-weight: 600; margin: 0 0 4px; letter-spacing: -0.01em; }
-h2 { font-size: 17px; font-weight: 600; margin: 0 0 4px; }
-.sub, .why, .foot { color: var(--muted); font-size: 12.5px; }
-.why { margin: 0 0 12px; max-width: 78ch; }
-.take { margin: 10px 0 0; max-width: 72ch; font-size: 15px; }
-.take b, .num, td.n { font-variant-numeric: tabular-nums; }
-.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; }
-.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.tile .lab { font-size: 12px; color: var(--muted); letter-spacing: .02em; }
-.tile .num { font-size: 26px; font-weight: 600; }
-.tile .note { font-size: 12px; color: var(--muted); }
-.flow { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 10px; }
-.step { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--line); border-radius: 10px; padding: 12px; display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-.step.st-done { border-top-color: var(--ok); } .step.st-wait { border-top-color: var(--warn); } .step.st-manual { border-top-color: var(--muted); }
-.step .top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-.step .name { font-weight: 600; }
-.step .who, .step .out { font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
-.step .what, .step .memo { font-size: 12.5px; }
-.chip { display: inline-block; font-size: 11.5px; padding: 1px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
-.c-done { color: var(--ok); } .c-wait { color: var(--warn); } .c-manual { color: var(--muted); }
-.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; align-items: start; }
-.bars { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
-.bar { display: grid; grid-template-columns: 52px 1fr 1fr; align-items: center; gap: 0; font-size: 12.5px; }
-.bar .nm { color: var(--muted); }
-.bar .neg, .bar .pos { height: 22px; position: relative; }
-.bar .neg { border-right: 1px solid var(--muted); }
-.bar .fill { position: absolute; top: 3px; bottom: 3px; border-radius: 3px; }
-.bar .neg .fill { right: 0; background: var(--ok); }
-.bar .pos .fill { left: 0; background: var(--bad); }
-.bar .lbl { position: absolute; top: 50%; transform: translateY(-50%); white-space: nowrap; font-variant-numeric: tabular-nums; font-size: 12px; }
-.tablewrap { overflow-x: auto; min-width: 0; }
-table { width: 100%; border-collapse: collapse; font-size: 12.5px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
-th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 7px 9px; white-space: nowrap; background: var(--soft); }
-td { border-bottom: 1px solid var(--line); padding: 7px 9px; vertical-align: top; }
-tr:last-child td { border-bottom: 0; }
-td.n, th.n { text-align: right; white-space: nowrap; }
-.up { color: var(--bad); } .down { color: var(--ok); } .zero { color: var(--muted); }
-.filter { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
-.filter button { font: inherit; font-size: 12.5px; padding: 4px 12px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); color: var(--fg); cursor: pointer; }
-.filter button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.filter button:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
-.pick { display: flex; flex-direction: column; gap: 8px; margin: 14px 0 6px; padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 10px; }
-.pickrow { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
-.pl { font-size: 12px; color: var(--muted); width: 56px; flex: none; }
-.seg { display: flex; gap: 6px; flex-wrap: wrap; }
-.seg button { font: inherit; font-size: 13px; padding: 5px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; display: inline-flex; gap: 6px; align-items: baseline; }
-.seg button small { font-size: 11px; color: var(--muted); }
-.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); border-color: var(--fg); }
-.seg button[aria-pressed="true"] small { color: var(--bg); opacity: .75; }
-.seg button:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
-h2.cur { font-size: 20px; margin: 10px 0 2px; }
+:root{--muted:var(--sub);--bad:var(--no);--warnc:var(--wait)}
+#cursub{font-size:14px;margin-top:6px}#cursub:empty{display:none}#sh-gates small{color:inherit;display:block;font-size:14px}
+.flow{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.step{background:var(--zone);border-radius:4px;padding:14px;display:flex;flex-direction:column;gap:4px;font-size:15px}
+.step .top{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.step .name{font-weight:700;font-size:17px}.step .who,.step .out{font-size:14px;color:var(--sub)}
+.chip{font-size:14px;font-weight:700;white-space:nowrap}.c-done{color:var(--ok)}.c-wait{color:var(--wait)}.c-manual{color:var(--sub)}
+.bars{display:flex;flex-direction:column;gap:6px;overflow-x:auto}.two{margin-top:14px;align-items:start}
+.bars .bar{display:grid;grid-template-columns:60px 1fr 1fr;align-items:center;margin:0}.bar .nm{color:var(--sub)}.bar .neg,.bar .pos{height:26px;position:relative}.bar .neg{border-right:1px solid var(--sub)}
+.bar .fill{position:absolute;top:3px;bottom:3px}.bar .neg .fill{right:0;background:var(--co)}.bar .pos .fill{left:0;background:light-dark(#e0645c,#e57a72)}
+.bar .lbl{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-variant-numeric:tabular-nums}
+td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.up{color:var(--no)}.down{color:var(--lk)}.zero{color:var(--sub)}
+.filter{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.filter button{font-size:15px}.filter button[aria-pressed=true]{background:var(--co);border-color:var(--co);color:#fff;font-weight:700}
+.foot{font-size:14px;color:var(--sub)}
+/* 실행 화면 안에 들어갔을 때: 메뉴는 바깥 것을 쓰고 모든 구획을 이어서 보여 준다 */
+.in .side,.in #sh-head h1{display:none}.in .shell{display:block}.in #sh-head .w{padding-block:14px 18px}.in #sh-vd{display:none}.in #sh-vs{min-height:0}
+@media print{.vw[hidden]{display:block!important}}
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
-    <h1>__TITLE__</h1>
-    <div class="sub">만든 시각 <span id="made"></span> · 열어 두면 60초마다 새로고침해요</div>
-    <nav class="pick" aria-label="업체와 귀속연도 고르기">
-      <div class="pickrow"><span class="pl">업체</span><div class="seg" id="pick-company"></div></div>
-      <div class="pickrow"><span class="pl">귀속연도</span><div class="seg" id="pick-year"></div></div>
-    </nav>
-    <h2 class="cur" id="cur"></h2>
-    <div class="sub" id="cursub"></div>
-    <p class="take" id="take"></p>
-  </header>
-  <section class="tiles" id="tiles"></section>
-  <section>
-    <h2>작업 흐름</h2>
-    <p class="why">/연말정산을 실행하면 이 순서로 진행돼요. 위 색 띠는 이번 자료의 상태예요. 초록은 완료, 노랑은 사용자 차례, 회색은 팀 단계 대신 직접 처리한 것이에요.</p>
-    <ol class="flow" id="flow"></ol>
-  </section>
-  <section>
-    <h2>직원별 정산 결과</h2>
-    <p class="why">소득세 차감징수세액이에요. 오른쪽(빨강)은 추가납부, 왼쪽(초록)은 환급이에요.</p>
-    <div class="two">
-      <div class="bars" id="bars" role="img" aria-label="직원별 소득세 차감징수세액 막대그래프"></div>
-      <div class="tablewrap"><table><thead><tr><th>성명</th><th>구분</th><th>적용</th><th class="n">결정세액</th><th class="n">소득세 차감</th><th class="n">지방 차감</th></tr></thead><tbody id="rtable"></tbody></table></div>
-    </div>
-  </section>
-  <section>
-    <h2>남은 확인 사항</h2>
-    <p class="why">대표님 확인사항 엑셀(가장 최근 파일)과 법령 체크 엑셀에서 읽어요. 엑셀의 확인 칸을 '확인됨'이나 '해당없음'으로, 법령 체크의 결정·처리 칸을 바꾸면 여기서도 끝난 것으로 표시돼요. 금액의 +는 더 내는 것, −는 덜 내는 것이에요.</p>
-    <div class="filter" id="filter"></div>
-    <div class="tablewrap"><table><thead><tr><th>번호</th><th>구분</th><th>대상</th><th>항목</th><th>묻는 곳</th><th>답에 따라 바뀌는 것</th><th>상태</th></tr></thead><tbody id="itable"></tbody></table></div>
-  </section>
-  <p class="foot">USB 팀작업결과물(B 계산결과, 대표님 확인사항 엑셀, 법령 체크 엑셀, 진행상태)을 읽어 만든 화면이에요. /연말정산이 단계마다 다시 만들고, 엑셀에 답을 적은 뒤에는 "대시보드 갱신"이라고 말하면 다시 만들어요. 직원 이름과 금액이 들어 있어 GitHub에는 올리지 않아요.</p>
-</div>
+<header id="sh-head"><div class="w">
+<div class="sh-top"><h1>__TITLE__</h1><div>
+<select id="pick-company" aria-label="업체 고르기"></select><select id="pick-year" aria-label="귀속연도 고르기"></select>
+<button type="button" id="reload">새로고침</button><button type="button" id="print">인쇄</button></div></div>
+<p id="sh-vd"><span id="cur"></span></p><p id="sh-vs"><span id="take"></span></p><p id="cursub"></p>
+</div></header>
+<div class="shell"><nav class="side" aria-label="메뉴"><table><thead><tr><th>메뉴</th></tr></thead><tbody>
+<tr><td><a href="#flow">작업 흐름<span id="s-flow"></span></a></td></tr>
+<tr><td><a href="#people">직원별 정산 결과<span id="s-people"></span></a></td></tr>
+<tr><td><a href="#issues">남은 확인 사항<span id="s-issues"></span></a></td></tr>
+</tbody></table><p class="lawd"><b>만든 시각</b><span id="made"></span><span>열어 두면 60초마다 새로 읽습니다.</span></p></nav>
+<div id="app">
+<div id="sh-gates"><div class="w"><ol id="tiles"></ol></div></div>
+<div id="v-flow" class="w vw"><h2>작업 흐름</h2>
+<p class="s">/연말정산을 실행하면 이 순서로 진행됩니다. ‘대기’와 ‘진행 중’은 사용자 차례, ‘수동 처리’는 팀 단계 대신 직접 처리한 것입니다.</p>
+<ol class="flow" id="flow"></ol></div>
+<div id="v-people" class="w vw"><h2>직원별 정산 결과</h2>
+<p class="s">소득세 차감징수세액입니다. 오른쪽(빨강)은 추가납부, 왼쪽(파랑)은 환급입니다.</p>
+<div class="two"><div class="bars" id="bars" role="img" aria-label="직원별 소득세 차감징수세액 막대그래프"></div>
+<div class="scroll"><table><thead><tr><th>성명</th><th>구분</th><th>적용</th><th class="n">결정세액</th><th class="n">소득세 차감</th><th class="n">지방 차감</th></tr></thead><tbody id="rtable"></tbody></table></div></div></div>
+<div id="v-issues" class="w vw"><h2>남은 확인 사항</h2>
+<p class="s">대표님 확인사항 엑셀(가장 최근 파일)과 법령 체크 엑셀에서 읽습니다. 엑셀의 확인 칸을 ‘확인됨’이나 ‘해당없음’으로, 법령 체크의 결정·처리 칸을 바꾸면 여기서도 끝난 것으로 표시됩니다. 금액의 +는 더 내는 것, −는 덜 내는 것입니다.</p>
+<div class="filter" id="filter"></div>
+<div class="scroll"><table><thead><tr><th>번호</th><th>구분</th><th>대상</th><th>항목</th><th>묻는 곳</th><th>답에 따라 바뀌는 것</th><th>상태</th></tr></thead><tbody id="itable"></tbody></table></div></div>
+<p class="foot w" style="padding-bottom:32px">팀작업결과물(계산결과, 대표님 확인사항, 법령 체크, 진행상태)을 읽어 만든 화면입니다. 엑셀에 답을 적은 뒤에는 ‘대시보드 갱신’이라고 말하면 다시 만듭니다. 직원 이름과 금액이 들어 있어 GitHub에는 올리지 않습니다.</p>
+</div></div>
 <script id="data" type="application/json">__DATA__</script>
 <script>
 (function () {
@@ -391,25 +435,26 @@ h2.cur { font-size: 20px; margin: 10px 0 2px; }
   window.addEventListener('hashchange', function () { if (readHash()) { remember(); render(); } });
 
   function drawPickers() {
-    var pc = $('pick-company'); pc.replaceChildren();
-    companies.forEach(function (c) {
-      var latest = find(c, yearsOf(c)[0]);
-      var b = el('button'); b.type = 'button';
-      b.append(document.createTextNode(c), el('small', '', yearsOf(c)[0] + ' · ' + nowStep(latest)));
-      b.setAttribute('aria-pressed', String(c === sel.c));
-      b.addEventListener('click', function () { choose(c); });
-      pc.append(b);
-    });
-    var py = $('pick-year'); py.replaceChildren();
-    (sel.c ? yearsOf(sel.c) : []).forEach(function (y) {
-      var s = find(sel.c, y);
-      var b = el('button'); b.type = 'button';
-      b.append(document.createTextNode(y + '년'), el('small', '', s['날짜'] + ' 최종'));
-      b.setAttribute('aria-pressed', String(y === sel.y));
-      b.addEventListener('click', function () { choose(sel.c, y); });
-      py.append(b);
-    });
+    var opt = function (v, t) { var e = el('option', '', t); e.value = v; return e; };
+    $('pick-company').replaceChildren.apply($('pick-company'), companies.map(function (c) { return opt(c, c + ' · ' + yearsOf(c)[0] + ' ' + nowStep(find(c, yearsOf(c)[0]))); }));
+    $('pick-year').replaceChildren.apply($('pick-year'), (sel.c ? yearsOf(sel.c) : []).map(function (y) { return opt(y, y + '년 · ' + find(sel.c, y)['날짜'] + ' 최종'); }));
+    $('pick-company').value = sel.c || ''; $('pick-year').value = sel.y || '';
   }
+  $('pick-company').onchange = function () { choose(this.value); };
+  $('pick-year').onchange = function () { choose(sel.c, this.value); };
+  $('reload').onclick = function () { location.reload(); };
+  $('print').onclick = function () { print(); };
+
+  // 왼쪽 메뉴. 주소의 #는 업체|연도에 쓰므로 고른 메뉴는 따로 기억한다
+  var inside = window !== window.top, links = Array.from(document.querySelectorAll('.side a'));
+  if (inside) document.documentElement.className = 'in';
+  function view(v) {
+    links.forEach(function (a) { var k = a.getAttribute('href').slice(1); $('v-' + k).hidden = !inside && k !== v; if (k === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
+    try { sessionStorage.setItem('ys-view', v); } catch (e) { /* 기억 못 해도 화면은 그대로 */ }
+  }
+  links.forEach(function (a) { a.onclick = function (e) { e.preventDefault(); view(a.getAttribute('href').slice(1)); scrollTo(0, 0); }; });
+  var v0 = null; try { v0 = sessionStorage.getItem('ys-view'); } catch (e) { v0 = null; }
+  view(['flow', 'people', 'issues'].indexOf(v0) >= 0 ? v0 : 'flow');
 
   function render() {
     drawPickers();
@@ -439,7 +484,7 @@ h2.cur { font-size: 20px; margin: 10px 0 2px; }
      ['추가납부 / 환급 인원', up + '명 / ' + down + '명', '2월 급여에서 정산'],
      ['대표님·직원 확인 남음', (open.length - law) + '건', '대표님 확인사항 엑셀 기준'],
      ['법령 체크 결정 대기', law + '건', '기준·숫자는 결정 전까지 그대로']].forEach(function (k) {
-      var t = el('div', 'tile'); t.append(el('span', 'lab', k[0]), el('span', 'num', k[1]), el('span', 'note', k[2]));
+      var t = el('li', '', k[0]); t.append(el('b', '', k[1]), el('small', '', k[2]));
       $('tiles').append(t);
     });
 
@@ -450,6 +495,8 @@ h2.cur { font-size: 20px; margin: 10px 0 2px; }
       li.append(top, el('span', 'who', '담당 ' + s['담당']), el('span', 'what', s['하는 일']), el('span', 'out', s['산출물']), el('span', 'memo', s['메모']));
       $('flow').append(li);
     });
+
+    $('s-flow').textContent = done + ' / ' + steps.length + '단계 끝남'; $('s-people').textContent = R.length + '명'; $('s-issues').textContent = open.length + '건 남음';
 
     var rows = R.slice().sort(function (x, y) { return y['소득세 차감'] - x['소득세 차감']; });
     var ext = Math.max.apply(null, rows.map(function (r) { return Math.abs(r['소득세 차감']); }).concat([1]));
